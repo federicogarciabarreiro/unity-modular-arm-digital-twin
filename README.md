@@ -13,6 +13,10 @@ Lo he creado como proyecto práctico de desarrollo XR para probar cómo se compo
 - **Agarrar y llevar la pieza a su sitio:** acerca los dedos a la pieza hasta tocarla con ambos, ciérrala superando el umbral de agarre, llévala hasta la zona objetivo y suéltala ahí. Cuando aciertas, la pieza vuelve sola a su posición inicial tras una breve pausa para que puedas repetirlo.
 - **Ver la grúa desde distintos ángulos:** en el lado derecho tienes un panel con tres vistas de cámara para vigilar el agarre, el movimiento o la zona de entrega.
 
+<p align="center">
+  <img src="Media/ARFoundationDigitalTwin.jpg" alt="Captura del brazo robótico en Android AR" width="400">
+</p>
+
 ## Controles (listos para usar)
 
 Los controles ya vienen configurados y funcionan de forma simultánea desde el primer momento:
@@ -32,8 +36,10 @@ Nota sobre el mando Xbox en WebGL: el soporte de mando Xbox está pensado para c
 ## Android AR (APK y demo)
 
 - **APK para Android:** [Descargar APK](Releases/ARFoundationDigitalTwin.apk). Requiere un dispositivo Android compatible con **ARCore** y permisos de cámara.
-
+- 
+<p align="center">
 <img src="Media/ARFoundationDigitalTwin.gif" alt="Demo del brazo robótico en Android AR" width="300">
+</p>
 
 ## Pensado para WebGL y Android AR
 
