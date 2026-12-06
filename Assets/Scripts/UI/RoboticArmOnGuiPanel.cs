@@ -28,6 +28,8 @@ namespace RoboticArmSimulator.UI
         [SerializeField] private string elbowHint = "KB: Q/E · Xbox: R-Stick Y · GUI: -/+";
         [SerializeField] private string gripperHint = "KB: Z/X · Xbox: R-Stick X · GUI: -/+";
         [SerializeField] private string fingersHint = "KB: C/V · Xbox: LT/RT · GUI: -/+";
+        [SerializeField] private string releaseHint = "KB: Space · Xbox: X/Y · GUI";
+        [SerializeField] private string resetHint = "KB: R · Xbox: X/Y · GUI";
 
         private float _guiBaseVal;
         private float _guiShoulderVal;
@@ -150,8 +152,9 @@ namespace RoboticArmSimulator.UI
 
             _actionBtnStyle = new GUIStyle(GUI.skin.button)
             {
-                fontSize = 20,
-                fontStyle = FontStyle.Bold
+                fontSize = 19,
+                fontStyle = FontStyle.Bold,
+                wordWrap = true
             };
 
             _badgeOkStyle = new GUIStyle(GUI.skin.box)
@@ -204,7 +207,7 @@ namespace RoboticArmSimulator.UI
             }
 
             float logicalScreenH = Screen.height / scale;
-            float height = Mathf.Max(580f, logicalScreenH - margin * 2f);
+            float height = Mathf.Max(620f, logicalScreenH - margin * 2f);
             float effectiveWidth = Mathf.Max(420f, panelWidth);
 
             Rect panelRect = new Rect(margin, margin, effectiveWidth, height);
@@ -220,7 +223,7 @@ namespace RoboticArmSimulator.UI
 
             if (showInfoBlock)
             {
-                const float infoH = 148f;
+                const float infoH = 136f;
                 GUI.DrawTexture(new Rect(x, y, innerW, infoH), _cardBgTex);
                 GUI.Label(
                     new Rect(x + 12f, y + 8f, innerW - 24f, infoH - 16f),
@@ -230,7 +233,7 @@ namespace RoboticArmSimulator.UI
                 y += infoH + 10f;
             }
 
-            const float statusH = 74f;
+            const float statusH = 68f;
             GUI.DrawTexture(new Rect(x, y, innerW, statusH), _cardBgTex);
             GUI.Label(new Rect(x + 12f, y + 8f, innerW - 24f, statusH - 16f), armController.StatusMessage, _bodyStyle);
             y += statusH + 10f;
@@ -238,33 +241,33 @@ namespace RoboticArmSimulator.UI
             float fingerNorm = armController.FingerNormalized;
             float threshold = armController.GrabClosedThreshold;
 
-            GUI.Label(new Rect(x, y, innerW, 26f), $"CIERRE: {fingerNorm:0.00}   |   UMBRAL: {threshold:0.00}", _sectionStyle);
-            y += 30f;
+            GUI.Label(new Rect(x, y, innerW, 24f), $"CIERRE: {fingerNorm:0.00}   |   UMBRAL: {threshold:0.00}", _sectionStyle);
+            y += 28f;
 
             float norm01 = Mathf.InverseLerp(-1f, 1f, fingerNorm);
             float thresh01 = Mathf.InverseLerp(-1f, 1f, threshold);
             bool aboveThreshold = fingerNorm >= threshold;
 
-            GUI.DrawTexture(new Rect(x, y, innerW, 22f), _barTrackTex);
-            GUI.DrawTexture(new Rect(x, y, innerW * Mathf.Clamp01(norm01), 22f), aboveThreshold ? _barReadyTex : _barFillTex);
+            GUI.DrawTexture(new Rect(x, y, innerW, 20f), _barTrackTex);
+            GUI.DrawTexture(new Rect(x, y, innerW * Mathf.Clamp01(norm01), 20f), aboveThreshold ? _barReadyTex : _barFillTex);
 
             float markerX = x + innerW * Mathf.Clamp01(thresh01);
-            GUI.Box(new Rect(markerX - 2.5f, y - 3f, 5f, 28f), GUIContent.none);
-            y += 32f;
+            GUI.Box(new Rect(markerX - 2.5f, y - 3f, 5f, 26f), GUIContent.none);
+            y += 28f;
 
             GrabbablePiece target = armController.TargetPiece;
             bool leftTouch = target != null && target.LeftFingerContact;
             bool rightTouch = target != null && target.RightFingerContact;
 
-            GUI.Box(new Rect(x, y, halfW, 36f), leftTouch ? "DEDO IZQ: TOCA" : "DEDO IZQ: LIBRE", leftTouch ? _badgeOkStyle : _badgeOffStyle);
-            GUI.Box(new Rect(x + halfW + 12f, y, halfW, 36f), rightTouch ? "DEDO DER: TOCA" : "DEDO DER: LIBRE", rightTouch ? _badgeOkStyle : _badgeOffStyle);
-            y += 44f;
+            GUI.Box(new Rect(x, y, halfW, 34f), leftTouch ? "DEDO IZQ: TOCA" : "DEDO IZQ: LIBRE", leftTouch ? _badgeOkStyle : _badgeOffStyle);
+            GUI.Box(new Rect(x + halfW + 12f, y, halfW, 34f), rightTouch ? "DEDO DER: TOCA" : "DEDO DER: LIBRE", rightTouch ? _badgeOkStyle : _badgeOffStyle);
+            y += 40f;
 
             string gripState = armController.HeldPiece != null ? $"AGARRADO: {armController.HeldPiece.name}" : "AGARRADO: Ninguno";
             string cdState = armController.ReleaseCooldownTimer > 0f ? $"CD: {armController.ReleaseCooldownTimer:0.0}s" : "Listo";
-            GUI.Label(new Rect(x, y, innerW * 0.72f, 28f), gripState, _bodyStyle);
-            GUI.Label(new Rect(x + innerW * 0.72f, y, innerW * 0.28f, 28f), cdState, _sectionStyle);
-            y += 34f;
+            GUI.Label(new Rect(x, y, innerW * 0.72f, 26f), gripState, _bodyStyle);
+            GUI.Label(new Rect(x + innerW * 0.72f, y, innerW * 0.28f, 26f), cdState, _sectionStyle);
+            y += 30f;
 
             if (showAxisButtons && commandBuffer != null)
             {
@@ -296,14 +299,16 @@ namespace RoboticArmSimulator.UI
                 }
 
                 _anyGuiAxisHeldPrevFrame = anyHeldNow;
-                y += 8f;
+                y += 6f;
             }
 
             if (showQuickActionButtons)
             {
-                const float btnH = 54f;
-                float bottomY = margin + height - btnH - 16f;
-                float actionY = Mathf.Max(y, bottomY);
+                const float btnH = 56f;
+                const float hintH = 24f;
+                float totalActionBlockH = btnH + hintH + 4f;
+                float maxAllowedY = margin + height - totalActionBlockH - 14f;
+                float actionY = Mathf.Clamp(y + 4f, y, maxAllowedY);
 
                 if (GUI.Button(new Rect(x, actionY, halfW, btnH), "Release", _actionBtnStyle))
                 {
@@ -314,6 +319,9 @@ namespace RoboticArmSimulator.UI
                 {
                     armController.ResetSimulation();
                 }
+
+                GUI.Label(new Rect(x, actionY + btnH + 4f, halfW, hintH), releaseHint, _hintStyle);
+                GUI.Label(new Rect(x + halfW + 12f, actionY + btnH + 4f, halfW, hintH), resetHint, _hintStyle);
             }
 
             GUI.matrix = prevMatrix;
@@ -321,14 +329,14 @@ namespace RoboticArmSimulator.UI
 
         private float DrawAxisRow(float x, float y, float width, string label, string hint, ref float axisValue)
         {
-            const float btnH = 56f;
+            const float btnH = 54f;
             const float btnW = 68f;
             const float gap = 8f;
             float buttonsTotalW = btnW * 2f + gap + 12f;
             float infoW = Mathf.Max(160f, width - buttonsTotalW);
 
-            GUI.Label(new Rect(x, y + 1f, infoW, 26f), label, _axisLabelStyle);
-            GUI.Label(new Rect(x, y + 27f, infoW, 40f), hint, _hintStyle);
+            GUI.Label(new Rect(x, y + 1f, infoW, 24f), label, _axisLabelStyle);
+            GUI.Label(new Rect(x, y + 25f, infoW, 38f), hint, _hintStyle);
 
             float minusX = x + infoW + 12f;
             float plusX = minusX + btnW + gap;
@@ -339,7 +347,7 @@ namespace RoboticArmSimulator.UI
             if (GUI.RepeatButton(new Rect(plusX, y, btnW, btnH), "+", _axisBtnStyle))
                 axisValue = 1f;
 
-            return y + 70f;
+            return y + 66f;
         }
     }
 }
