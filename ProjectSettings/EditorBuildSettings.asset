@@ -5,9 +5,15 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/WebGL.unity
     guid: 1a106f8b5a96c5247a126217130ad398
+  - enabled: 1
+    path: Assets/Scenes/ARFoundation.unity
+    guid: d25a3410f603c23498918d230ae97aa2
   m_configObjects:
+    UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: 0aedb5455c6731a459eb5168a6cc003a, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 11963240e0abac046bf34fb5b1638822, type: 3}
+    com.unity.xr.arfoundation.simulation_settings: {fileID: 11400000, guid: e00f04622b6b5e343a8c0a9060921e12, type: 2}
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 356fb184bdc8f2946a8533a49ff621b7, type: 2}
   m_UseUCBPForAssetBundles: 0
