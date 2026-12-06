@@ -29,6 +29,11 @@ Los controles ya vienen configurados y funcionan de forma simultánea desde el p
 
 Nota sobre el mando Xbox en WebGL: el soporte de mando Xbox está pensado para compilaciones de PC y el Editor de Unity configurado con el New Input System. En WebGL puede presentar limitaciones o no responder de forma fiable debido a restricciones de permisos, seguridad del navegador y compatibilidad del API de mandos en la web.
 
+## Android AR (APK y demo)
+
+- **APK para Android:** [Descargar APK](Realeases/ARFoundationDigitalTwin.apk). Requiere un dispositivo Android compatible con **ARCore** y permisos de cámara.
+![Demo del brazo robótico en Android AR](Media/ARFoundationDigitalTwin.gif)
+- 
 ## Pensado para WebGL y Android AR
 
 - **En WebGL:** ideal para probarlo rápido en el navegador con ratón, teclado o mando.
