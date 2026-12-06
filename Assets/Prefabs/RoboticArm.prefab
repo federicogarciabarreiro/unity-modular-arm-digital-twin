@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 5185389114874213370}
   - component: {fileID: 3749546370203909523}
   - component: {fileID: 4522975489729887487}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Spehere
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -99,7 +99,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6579246173529383966}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: RightFinger
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -131,7 +131,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2072352248700685236}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: ShoulderJoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -166,7 +166,7 @@ GameObject:
   - component: {fileID: 3287584919962203547}
   - component: {fileID: 3680675682433546198}
   - component: {fileID: 7735704784802653593}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Sphere
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -257,7 +257,7 @@ GameObject:
   - component: {fileID: 8891301794759047978}
   - component: {fileID: 1380379950728516164}
   - component: {fileID: 8510455047178168839}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Geo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -367,7 +367,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4542991589127589287}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: RoboticArm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -401,7 +401,7 @@ GameObject:
   - component: {fileID: 71584369666269093}
   - component: {fileID: 2740535299574226073}
   - component: {fileID: 3677954027312355008}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Spehere
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -491,7 +491,7 @@ GameObject:
   - component: {fileID: 1661049031033304924}
   - component: {fileID: 5699237685609962212}
   - component: {fileID: 6009133848021033858}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Geo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -582,7 +582,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1078744512708519178}
   - component: {fileID: 3883053106768225257}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: GripperJoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -644,7 +644,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 104174257344849899}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: GripAttachPoint
   m_TagString: Untagged
   m_Icon: {fileID: 6519382022992737161, guid: 0000000000000000d000000000000000, type: 0}
@@ -677,7 +677,7 @@ GameObject:
   - component: {fileID: 5391584884587887180}
   - component: {fileID: 4282669775327713306}
   - component: {fileID: 339141336679497343}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Geo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -769,7 +769,7 @@ GameObject:
   - component: {fileID: 1985740823419689048}
   - component: {fileID: 203880894901922223}
   - component: {fileID: 4033712985998851142}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Geo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -881,7 +881,7 @@ GameObject:
   - component: {fileID: 7057832257453786948}
   - component: {fileID: 4057259305020176463}
   - component: {fileID: 560770469430566879}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Sphere
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -969,7 +969,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8801143329907623809}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: LeftFinger
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1001,7 +1001,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4232769906314741640}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: BaseJoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1034,7 +1034,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3992657093848411595}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: ElbowJoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1069,7 +1069,7 @@ GameObject:
   - component: {fileID: 1394342098644937725}
   - component: {fileID: 411644793348495301}
   - component: {fileID: 8051429612302985179}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Spehere
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1159,7 +1159,7 @@ GameObject:
   - component: {fileID: 351499926541636136}
   - component: {fileID: 4497443302596001683}
   - component: {fileID: 8244169522998929079}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Geo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1254,7 +1254,7 @@ GameObject:
   - component: {fileID: 2478629792140231644}
   - component: {fileID: 6530906263868994167}
   - component: {fileID: 271596565380997860}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Geo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1344,7 +1344,7 @@ GameObject:
   - component: {fileID: 8257633862926326423}
   - component: {fileID: 105031489420965574}
   - component: {fileID: 8329633076083392672}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Spehere
   m_TagString: Untagged
   m_Icon: {fileID: 0}
