@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Federico Garcia Barreiro
+// Licensed under the MIT License. See LICENSE file in the project root.
+
 using UnityEngine;
 
 namespace RoboticArmSimulator.Input
@@ -52,7 +55,11 @@ namespace RoboticArmSimulator.Input
         public void SetHardwareContinuous(Vector3 deltas, float gripperYaw, float gripperOpenClose)
         {
             if (!_allowHardwareInput) return;
-            _hardwareDeltas = deltas;
+            _hardwareDeltas = new Vector3(
+                Mathf.Clamp(deltas.x, -1f, 1f),
+                Mathf.Clamp(deltas.y, -1f, 1f),
+                Mathf.Clamp(deltas.z, -1f, 1f)
+            );
             _hardwareGripYaw = Mathf.Clamp(gripperYaw, -1f, 1f);
             _hardwareGripOpenClose = Mathf.Clamp(gripperOpenClose, -1f, 1f);
         }
@@ -77,7 +84,13 @@ namespace RoboticArmSimulator.Input
 
         private void LateUpdate()
         {
-            JointDeltas = Vector3.ClampMagnitude(_hardwareDeltas + _uiDeltas, 1f);
+            Vector3 combinedJoints = _hardwareDeltas + _uiDeltas;
+            JointDeltas = new Vector3(
+                Mathf.Clamp(combinedJoints.x, -1f, 1f),
+                Mathf.Clamp(combinedJoints.y, -1f, 1f),
+                Mathf.Clamp(combinedJoints.z, -1f, 1f)
+            );
+
             GripperYawCommand = Mathf.Clamp(_hardwareGripYaw + _uiGripYaw, -1f, 1f);
             GripperOpenCloseCommand = Mathf.Clamp(_hardwareGripOpenClose + _uiGripOpenClose, -1f, 1f);
 

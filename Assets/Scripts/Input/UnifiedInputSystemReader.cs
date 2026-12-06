@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Federico Garcia Barreiro
+// Licensed under the MIT License. See LICENSE file in the project root.
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -41,6 +44,7 @@ namespace RoboticArmSimulator.Input
         private void OnDisable()
         {
             actionsAsset?.Disable();
+            commandBuffer?.SetHardwareContinuous(Vector3.zero, 0f, 0f);
         }
 
         private void Update()
@@ -51,7 +55,7 @@ namespace RoboticArmSimulator.Input
             float shoulderVal = ApplyDeadzone(_moveShoulder?.ReadValue<float>() ?? 0f);
             float elbowVal = ApplyDeadzone(_moveElbow?.ReadValue<float>() ?? 0f);
             float gripperYawVal = ApplyDeadzone(_moveGripperYaw?.ReadValue<float>() ?? 0f);
-            float gripOpenCloseVal = _gripAxis?.ReadValue<float>() ?? 0f;
+            float gripOpenCloseVal = ApplyDeadzone(_gripAxis?.ReadValue<float>() ?? 0f);
 
             commandBuffer.SetHardwareContinuous(
                 new Vector3(baseVal, shoulderVal, elbowVal),

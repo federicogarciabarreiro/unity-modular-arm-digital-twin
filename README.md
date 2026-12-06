@@ -1,6 +1,35 @@
 # unity-modular-arm-digital-twin
-Gemelo digital modular de un brazo robótico en Unity con WebGL (UI, teclado/ratón, mando Xbox) y AR en Android (AR Foundation/ARCore) compartiendo lógica y UI.
+
+Simulador de un brazo robótico en Unity que funciona tanto en **WebGL** (desde el navegador, con ratón, teclado o mando Xbox) como en **Android con Realidad Aumentada (AR Foundation / ARCore)**.
+
+Lo he creado como proyecto práctico de desarrollo XR para probar cómo se comporta una misma simulación en escritorio/navegador y en móvil AR, manteniendo la misma experiencia y controles.
+
+## ¿Qué puedes hacer en la simulación?
+
+- **Mover el brazo y la pinza a tu gusto:** gira la base, mueve el hombro y el codo, rota la pinza y abre o cierra los dedos. Cada eje puede comportarse con topes o girar de forma continua.
+- **Usar teclado, mando Xbox y botones en pantalla a la vez:** no tienes que configurar nada ni andar cambiando de modo; todo viene listo con el New Input System y puedes combinar los controles como prefieras.
+- **Agarrar y llevar la pieza a su sitio:** acerca los dedos a la pieza hasta tocarla con ambos, ciérrala superando el umbral de agarre, llévala hasta la zona objetivo y suéltala ahí. Cuando aciertas, la pieza vuelve sola a su posición inicial tras una breve pausa para que puedas repetirlo.
+- **Ver la grúa desde distintos ángulos:** en el lado derecho tienes un panel con tres vistas de cámara para vigilar el agarre, el movimiento o la zona de entrega.
+
+## Controles (listos para usar)
+
+Los controles ya vienen configurados y funcionan de forma simultánea desde el primer momento:
+
+| Movimiento / Acción | Teclado | Mando Xbox | En pantalla |
+| :--- | :--- | :--- | :--- |
+| Girar base | `A` / `D` | Stick izquierdo (horizontal) | Base (`-` / `+`) |
+| Mover hombro | `S` / `W` | Stick izquierdo (vertical) | Shoulder (`-` / `+`) |
+| Mover codo | `Q` / `E` | Stick derecho (vertical) | Elbow (`-` / `+`) |
+| Girar pinza | `Z` / `X` | Stick derecho (horizontal) | Gripper (`-` / `+`) |
+| Abrir / cerrar dedos | `C` / `V` | Gatillos `LT` / `RT` | Fingers (`-` / `+`) |
+| Soltar pieza | `Space` | Botón `X` | Botón **Release** |
+| Reiniciar | `R` | Botón `Start` | Botón **Reset** |
+
+## Pensado para WebGL y Android AR
+
+- **En WebGL:** ideal para probarlo rápido en el navegador con ratón, teclado o mando.
+- **En Android AR:** la interfaz se puede escalar para que los botones sean cómodos de pulsar y las vistas secundarias están pensadas para no cargar de más el rendimiento en móvil.
 
 ## Credits & Attribution
 
-* **3D Models:** Created by [Tim Sinitsyn](https://www.cgtrader.com/designers/tim-sinitsyn) and [Sergey Anzurov](https://www.cgtrader.com/designers/sergeyanzurov011) on CGTrader.
+- **3D Models:** Created by [Tim Sinitsyn](https://www.cgtrader.com/designers/tim-sinitsyn) and [Sergey Anzurov](https://www.cgtrader.com/designers/sergeyanzurov011) on CGTrader.
