@@ -36,7 +36,7 @@ Nota sobre el mando Xbox en WebGL: el soporte de mando Xbox está pensado para c
 ## Android AR (APK y demo)
 
 - **APK para Android:** [Descargar APK](Releases/ARFoundationDigitalTwin.apk). Requiere un dispositivo Android compatible con **ARCore** y permisos de cámara.
-- 
+  
 <p align="center">
 <img src="Media/ARFoundationDigitalTwin.gif" alt="Demo del brazo robótico en Android AR" width="300">
 </p>
