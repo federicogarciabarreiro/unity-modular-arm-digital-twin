@@ -12,35 +12,50 @@ namespace RoboticArmSimulator.Core
         Completed = 4
     }
 
+    public enum RotationAxis
+    {
+        X = 0,
+        Y = 1,
+        Z = 2
+    }
+
     public sealed class RoboticArmController : MonoBehaviour
     {
         [Header("Dependencies")]
         [SerializeField] private ArmCommandBuffer commandBuffer;
 
-        [Header("3-Axis Joints & Gripper")]
+        [Header("Joints & Gripper Hierarchy")]
         [SerializeField] private Transform baseJoint;
         [SerializeField] private Transform shoulderJoint;
         [SerializeField] private Transform elbowJoint;
+        [SerializeField] private Transform gripperJoint;
         [SerializeField] private Transform leftFinger;
         [SerializeField] private Transform rightFinger;
         [SerializeField] private Transform gripAttachPoint;
-        [SerializeField] private float grabRadius = 0.25f;
 
-        [Header("Joint Speeds & Limits (Degrees)")]
+        [Header("Finger Tip Contact Sensors")]
+        [SerializeField] private FingerTipSensor leftFingerTip;
+        [SerializeField] private FingerTipSensor rightFingerTip;
+
+        [Header("Joint Speeds & Angle Ranges (Min, Max)")]
         [SerializeField] private float baseSpeed = 65f;
+        [SerializeField] private Vector2 baseAngleRange = new Vector2(-180f, 180f);
+
         [SerializeField] private float shoulderSpeed = 50f;
-        [SerializeField] private float elbowSpeed = 60f;
         [SerializeField] private Vector2 shoulderAngleRange = new Vector2(-45f, 55f);
+
+        [SerializeField] private float elbowSpeed = 60f;
         [SerializeField] private Vector2 elbowAngleRange = new Vector2(-65f, 65f);
 
-        [Header("Gripper Visuals")]
-        [SerializeField] private float fingerOpenAngle = 25f;
-        [SerializeField] private float fingerClosedAngle = -5f;
-        [SerializeField] private float fingerLerpSpeed = 10f;
-        [SerializeField] private bool invertRightFinger = true;
+        [SerializeField] private float gripperYawSpeed = 75f;
+        [SerializeField] private RotationAxis gripperYawAxis = RotationAxis.Y;
+        [SerializeField] private Vector2 gripperYawAngleRange = new Vector2(-90f, 90f);
 
-        private Quaternion _leftInitialRot;
-        private Quaternion _rightInitialRot;
+        [Header("Fingers Open/Close (Axis X)")]
+        [SerializeField] private float fingerOpenCloseSpeed = 2.5f;
+        [SerializeField] private float fingerLerpSpeed = 12f;
+        [SerializeField] private Vector2 fingerAngleRange = new Vector2(-5f, 25f);
+        [SerializeField] private bool invertRightFinger = true;
 
         [Header("Simulation & Procedure")]
         [SerializeField] private GrabbablePiece targetPiece;
@@ -50,24 +65,23 @@ namespace RoboticArmSimulator.Core
         private float _baseAngle;
         private float _shoulderAngle;
         private float _elbowAngle;
-        private float _gripperClosedAmount;
+        private float _gripperYawAngle;
+        private float _fingerNormalized; // 0 = neutral (0 deg), 1 = cerrado al máximo del rango
         private GrabbablePiece _heldPiece;
 
-        private static readonly Collider[] OverlapBuffer = new Collider[8];
+        private Quaternion _leftInitialRot;
+        private Quaternion _rightInitialRot;
 
         public ProcedureStep CurrentStep { get; private set; } = ProcedureStep.Step1_GrabPiece;
         public bool IsHoldingPiece => _heldPiece != null;
-        public string StatusMessage { get; private set; } = "Paso 1/3: Acerca la pinza a la pieza y ciérrala.";
+        public string StatusMessage { get; private set; } = "Paso 1/3: Toca la pieza con ambos dedos para agarrarla.";
 
         public event Action<ProcedureStep, string> OnProcedureUpdated;
 
         private void Start()
         {
-            if (leftFinger != null) _leftInitialRot = leftFinger.localRotation;
-            if (rightFinger != null) _rightInitialRot = rightFinger.localRotation;
-
-            CacheInitialAngles();
-            SetStatus(ProcedureStep.Step1_GrabPiece, "Paso 1/3: Acerca la pinza a la pieza y ciérrala.");
+            CacheInitialTransforms();
+            SetStatus(ProcedureStep.Step1_GrabPiece, "Paso 1/3: Toca la pieza con ambos dedos para agarrarla.");
         }
 
         private void Update()
@@ -80,23 +94,45 @@ namespace RoboticArmSimulator.Core
                 return;
             }
 
-            ApplyJointMovement(commandBuffer.JointDeltas, Time.deltaTime);
-            ApplyGripperInput(commandBuffer.GripperCommand, commandBuffer.GrabTogglePressedThisFrame, Time.deltaTime);
+            if (commandBuffer.ReleasePressedThisFrame)
+            {
+                ReleasePieceAndResetFingers();
+            }
+
+            float dt = Time.deltaTime;
+            ApplyJointRotations(commandBuffer.JointDeltas, commandBuffer.GripperYawCommand, dt);
+            ApplyFingersMovement(commandBuffer.GripperOpenCloseCommand, dt);
+            CheckDualFingerGrab();
             EvaluateProcedure();
         }
 
-        private void CacheInitialAngles()
+        private void CacheInitialTransforms()
         {
-            _baseAngle = baseJoint != null ? NormalizeAngle(baseJoint.localEulerAngles.y) : 0f;
-            _shoulderAngle = shoulderJoint != null ? NormalizeAngle(shoulderJoint.localEulerAngles.x) : 0f;
-            _elbowAngle = elbowJoint != null ? NormalizeAngle(elbowJoint.localEulerAngles.x) : 0f;
+            if (baseJoint != null) _baseAngle = Mathf.Clamp(NormalizeAngle(baseJoint.localEulerAngles.y), baseAngleRange.x, baseAngleRange.y);
+            if (shoulderJoint != null) _shoulderAngle = Mathf.Clamp(NormalizeAngle(shoulderJoint.localEulerAngles.x), shoulderAngleRange.x, shoulderAngleRange.y);
+            if (elbowJoint != null) _elbowAngle = Mathf.Clamp(NormalizeAngle(elbowJoint.localEulerAngles.x), elbowAngleRange.x, elbowAngleRange.y);
+
+            if (gripperJoint != null)
+            {
+                float rawAxisAngle = gripperYawAxis switch
+                {
+                    RotationAxis.X => gripperJoint.localEulerAngles.x,
+                    RotationAxis.Y => gripperJoint.localEulerAngles.y,
+                    RotationAxis.Z => gripperJoint.localEulerAngles.z,
+                    _ => gripperJoint.localEulerAngles.y
+                };
+                _gripperYawAngle = Mathf.Clamp(NormalizeAngle(rawAxisAngle), gripperYawAngleRange.x, gripperYawAngleRange.y);
+            }
+
+            if (leftFinger != null) _leftInitialRot = leftFinger.localRotation;
+            if (rightFinger != null) _rightInitialRot = rightFinger.localRotation;
         }
 
-        private void ApplyJointMovement(Vector3 deltas, float dt)
+        private void ApplyJointRotations(Vector3 deltas, float gripperYawDelta, float dt)
         {
             if (baseJoint != null && Mathf.Abs(deltas.x) > 0.001f)
             {
-                _baseAngle += deltas.x * baseSpeed * dt;
+                _baseAngle = Mathf.Clamp(_baseAngle + deltas.x * baseSpeed * dt, baseAngleRange.x, baseAngleRange.y);
                 baseJoint.localRotation = Quaternion.Euler(0f, _baseAngle, 0f);
             }
 
@@ -111,39 +147,51 @@ namespace RoboticArmSimulator.Core
                 _elbowAngle = Mathf.Clamp(_elbowAngle - deltas.z * elbowSpeed * dt, elbowAngleRange.x, elbowAngleRange.y);
                 elbowJoint.localRotation = Quaternion.Euler(_elbowAngle, 0f, 0f);
             }
+
+            if (gripperJoint != null && Mathf.Abs(gripperYawDelta) > 0.001f)
+            {
+                _gripperYawAngle = Mathf.Clamp(_gripperYawAngle + gripperYawDelta * gripperYawSpeed * dt, gripperYawAngleRange.x, gripperYawAngleRange.y);
+                gripperJoint.localRotation = BuildAxisRotation(gripperYawAxis, _gripperYawAngle);
+            }
         }
 
-        private void ApplyGripperInput(float gripAxis, bool togglePressed, float dt)
+       
+
+        private void CheckDualFingerGrab()
         {
-            if (togglePressed)
-            {
-                if (_heldPiece != null)
-                {
-                    ReleasePiece();
-                    _gripperClosedAmount = 0f;
-                }
-                else
-                {
-                    TryGrabPiece();
-                    _gripperClosedAmount = _heldPiece != null ? 1f : (_gripperClosedAmount > 0.5f ? 0f : 1f);
-                }
-            }
-            else if (Mathf.Abs(gripAxis) > 0.01f)
-            {
-                _gripperClosedAmount = Mathf.Clamp01(_gripperClosedAmount + gripAxis * dt * 2.5f);
+            if (_heldPiece != null) return;
+            if (leftFingerTip == null || rightFingerTip == null || gripAttachPoint == null) return;
 
-                if (_gripperClosedAmount > 0.7f && _heldPiece == null)
-                    TryGrabPiece();
-                else if (_gripperClosedAmount < 0.2f && _heldPiece != null)
-                    ReleasePiece();
+            if (leftFingerTip.IsTouchingPiece && rightFingerTip.IsTouchingPiece &&
+                leftFingerTip.TouchedPiece == rightFingerTip.TouchedPiece)
+            {
+                _heldPiece = leftFingerTip.TouchedPiece;
+                _heldPiece.AttachTo(gripAttachPoint);
+            }
+        }
+
+        private void ApplyFingersMovement(float openCloseAxis, float dt)
+        {
+            if (Mathf.Abs(openCloseAxis) > 0.001f)
+            {
+                _fingerNormalized = Mathf.Clamp(_fingerNormalized + openCloseAxis * fingerOpenCloseSpeed * dt, -1f, 1f);
             }
 
-            float targetFingerAngle = Mathf.Lerp(fingerOpenAngle, fingerClosedAngle, _gripperClosedAmount);
-            float rightAngle = invertRightFinger ? -targetFingerAngle : targetFingerAngle;
+            float angle;
+            if (_fingerNormalized >= 0f)
+            {
+                angle = Mathf.Lerp(0f, fingerAngleRange.y, _fingerNormalized);
+            }
+            else
+            {
+                angle = Mathf.Lerp(0f, fingerAngleRange.x, -_fingerNormalized);
+            }
+
+            float rightAngle = invertRightFinger ? -angle : angle;
 
             if (leftFinger != null)
             {
-                Quaternion targetLeft = _leftInitialRot * Quaternion.Euler(targetFingerAngle, 0f, 0f);
+                Quaternion targetLeft = _leftInitialRot * Quaternion.Euler(angle, 0f, 0f);
                 leftFinger.localRotation = Quaternion.Lerp(leftFinger.localRotation, targetLeft, dt * fingerLerpSpeed);
             }
 
@@ -154,28 +202,24 @@ namespace RoboticArmSimulator.Core
             }
         }
 
-        private void TryGrabPiece()
+        public void ReleasePieceAndResetFingers()
         {
-            if (gripAttachPoint == null) return;
-
-            int count = Physics.OverlapSphereNonAlloc(gripAttachPoint.position, grabRadius, OverlapBuffer);
-            for (int i = 0; i < count; i++)
+            if (_heldPiece != null)
             {
-                if (OverlapBuffer[i].TryGetComponent(out GrabbablePiece piece) && !piece.IsHeld)
-                {
-                    _heldPiece = piece;
-                    piece.AttachTo(gripAttachPoint);
-                    break;
-                }
+                _heldPiece.Release();
+                _heldPiece = null;
             }
-        }
 
-        private void ReleasePiece()
-        {
-            if (_heldPiece == null) return;
+            _fingerNormalized = -1f;
 
-            _heldPiece.Release();
-            _heldPiece = null;
+            float openAngle = fingerAngleRange.x;
+            float rightOpenAngle = invertRightFinger ? -openAngle : openAngle;
+
+            if (leftFinger != null)
+                leftFinger.localRotation = _leftInitialRot * Quaternion.Euler(openAngle, 0f, 0f);
+
+            if (rightFinger != null)
+                rightFinger.localRotation = _rightInitialRot * Quaternion.Euler(rightOpenAngle, 0f, 0f);
         }
 
         private void EvaluateProcedure()
@@ -188,13 +232,13 @@ namespace RoboticArmSimulator.Core
             {
                 if (_heldPiece == null)
                 {
-                    SetStatus(ProcedureStep.Step1_GrabPiece, "Pieza soltada antes de tiempo. Vuelve a agarrarla.");
+                    SetStatus(ProcedureStep.Step1_GrabPiece, "Pieza soltada antes de tiempo. Toca con ambos dedos para reintentar.");
                     return;
                 }
 
                 if (dropZoneCenter != null && Vector3.Distance(_heldPiece.transform.position, dropZoneCenter.position) <= dropZoneRadius)
                 {
-                    SetStatus(ProcedureStep.Step3_PlaceOrVerify, "Paso 3/3: Suelta la pieza dentro de la zona objetivo.");
+                    SetStatus(ProcedureStep.Step3_PlaceOrVerify, "Paso 3/3: Pulsa Release para soltar dentro de la zona.");
                 }
             }
             else if (CurrentStep == ProcedureStep.Step3_PlaceOrVerify && _heldPiece == null && targetPiece != null && dropZoneCenter != null)
@@ -206,19 +250,18 @@ namespace RoboticArmSimulator.Core
                 }
                 else
                 {
-                    SetStatus(ProcedureStep.Step1_GrabPiece, "Pieza soltada fuera de zona (cayó). Recógela para reintentar.");
+                    SetStatus(ProcedureStep.Step1_GrabPiece, "Pieza soltada fuera de zona (cayó). Vuelve a intentarlo.");
                 }
             }
         }
 
         public void ResetSimulation()
         {
-            ReleasePiece();
-            _gripperClosedAmount = 0f;
+            ReleasePieceAndResetFingers();
             if (targetPiece != null)
                 targetPiece.ResetPiece();
 
-            SetStatus(ProcedureStep.Step1_GrabPiece, "Simulación reiniciada. Paso 1/3: agarra la pieza.");
+            SetStatus(ProcedureStep.Step1_GrabPiece, "Simulación reiniciada. Paso 1/3: toca con ambos dedos.");
         }
 
         private void SetStatus(ProcedureStep step, string message)
@@ -226,6 +269,17 @@ namespace RoboticArmSimulator.Core
             CurrentStep = step;
             StatusMessage = message;
             OnProcedureUpdated?.Invoke(CurrentStep, StatusMessage);
+        }
+
+        private static Quaternion BuildAxisRotation(RotationAxis axis, float angle)
+        {
+            return axis switch
+            {
+                RotationAxis.X => Quaternion.Euler(angle, 0f, 0f),
+                RotationAxis.Y => Quaternion.Euler(0f, angle, 0f),
+                RotationAxis.Z => Quaternion.Euler(0f, 0f, angle),
+                _ => Quaternion.Euler(0f, angle, 0f)
+            };
         }
 
         private static float NormalizeAngle(float angle)
@@ -240,7 +294,7 @@ namespace RoboticArmSimulator.Core
             if (gripAttachPoint != null)
             {
                 Gizmos.color = Color.yellow;
-                Gizmos.DrawWireSphere(gripAttachPoint.position, grabRadius);
+                Gizmos.DrawWireSphere(gripAttachPoint.position, 0.08f);
             }
 
             if (dropZoneCenter != null)

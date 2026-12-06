@@ -9,7 +9,8 @@ namespace RoboticArmSimulator.UI
         Base = 0,
         Shoulder = 1,
         Elbow = 2,
-        Gripper = 3
+        GripperYaw = 3,
+        GripperOpenClose = 4
     }
 
     public sealed class HoldAxisButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
@@ -63,8 +64,11 @@ namespace RoboticArmSimulator.UI
                 case ArmAxisTarget.Elbow:
                     commandBuffer.SetUiElbow(value);
                     break;
-                case ArmAxisTarget.Gripper:
-                    commandBuffer.SetUiGrip(value);
+                case ArmAxisTarget.GripperYaw:
+                    commandBuffer.SetUiGripperYaw(value);
+                    break;
+                case ArmAxisTarget.GripperOpenClose:
+                    commandBuffer.SetUiGripOpenClose(value);
                     break;
             }
         }

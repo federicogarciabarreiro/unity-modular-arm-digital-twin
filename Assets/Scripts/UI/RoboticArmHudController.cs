@@ -23,7 +23,7 @@ namespace RoboticArmSimulator.UI
 
         [Header("UI Controls Panel")]
         [SerializeField] private GameObject uiButtonsContainer;
-        [SerializeField] private Button grabToggleButton;
+        [SerializeField] private Button releaseButton;
         [SerializeField] private Button resetButton;
 
         [Header("Procedure & Telemetry")]
@@ -47,8 +47,8 @@ namespace RoboticArmSimulator.UI
             if (xboxModeButton != null)
                 xboxModeButton.onClick.AddListener(() => modeSwitcher?.SetMode(ControlMode.XboxGamepad));
 
-            if (grabToggleButton != null && commandBuffer != null)
-                grabToggleButton.onClick.AddListener(commandBuffer.QueueUiGrab);
+            if (releaseButton != null && commandBuffer != null)
+                releaseButton.onClick.AddListener(commandBuffer.QueueUiRelease);
 
             if (resetButton != null && commandBuffer != null)
                 resetButton.onClick.AddListener(commandBuffer.QueueUiReset);
@@ -126,9 +126,9 @@ namespace RoboticArmSimulator.UI
             {
                 controlsHintLabel.text = mode switch
                 {
-                    ControlMode.UiPanel => "Mantén pulsados los botones - / + de cada eje y usa Agarrar o Reset.",
-                    ControlMode.KeyboardMouse => "A/D: Base | W/S: Hombro | Q/E: Codo | C/V: Pinza | F/Click: Agarrar | R: Reset",
-                    ControlMode.XboxGamepad => "Stick Izq: Base/Hombro | Stick Der Y: Codo | RT/LT: Pinza | A: Agarrar | Start: Reset",
+                    ControlMode.UiPanel => "Mantén botones - / + para mover ejes/pinza; toca ambos dedos en la pieza para agarrar; usa Release para soltar.",
+                    ControlMode.KeyboardMouse => "A/D: Base | W/S: Hombro | Q/E: Codo | Z/X: Giro Pinza | C/V: Dedos | F: Release | R: Reset",
+                    ControlMode.XboxGamepad => "Stick Izq: Base/Hombro | Stick Der Y: Codo | D-Pad Izq/Der: Giro Pinza | RT/LT: Dedos | B/X: Release | Start: Reset",
                     _ => string.Empty
                 };
             }
@@ -137,7 +137,8 @@ namespace RoboticArmSimulator.UI
         private void RefreshXboxConnectionLabel()
         {
             if (xboxStatusLabel == null) return;
-            xboxStatusLabel.text = Gamepad.current != null ? "Xbox: Conectado" : "Xbox: No detectado";
+            bool connected = Gamepad.current != null;
+            xboxStatusLabel.text = connected ? "Xbox: Conectado" : "Xbox: No detectado";
         }
 
         private void UpdateFpsCounter(float unscaledDt)

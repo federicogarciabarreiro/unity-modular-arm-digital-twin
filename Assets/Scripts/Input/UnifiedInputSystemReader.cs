@@ -13,8 +13,9 @@ namespace RoboticArmSimulator.Input
         private InputAction _moveBase;
         private InputAction _moveShoulder;
         private InputAction _moveElbow;
+        private InputAction _moveGripperYaw;
         private InputAction _gripAxis;
-        private InputAction _grabToggle;
+        private InputAction _release;
         private InputAction _reset;
 
         private void Awake()
@@ -26,8 +27,9 @@ namespace RoboticArmSimulator.Input
             _moveBase = map.FindAction("MoveBase", throwIfNotFound: false);
             _moveShoulder = map.FindAction("MoveShoulder", throwIfNotFound: false);
             _moveElbow = map.FindAction("MoveElbow", throwIfNotFound: false);
+            _moveGripperYaw = map.FindAction("MoveGripperYaw", throwIfNotFound: false);
             _gripAxis = map.FindAction("GripAxis", throwIfNotFound: false);
-            _grabToggle = map.FindAction("GrabToggle", throwIfNotFound: false);
+            _release = map.FindAction("Release", throwIfNotFound: false);
             _reset = map.FindAction("Reset", throwIfNotFound: false);
         }
 
@@ -48,12 +50,17 @@ namespace RoboticArmSimulator.Input
             float baseVal = ApplyDeadzone(_moveBase?.ReadValue<float>() ?? 0f);
             float shoulderVal = ApplyDeadzone(_moveShoulder?.ReadValue<float>() ?? 0f);
             float elbowVal = ApplyDeadzone(_moveElbow?.ReadValue<float>() ?? 0f);
-            float gripVal = _gripAxis?.ReadValue<float>() ?? 0f;
+            float gripperYawVal = ApplyDeadzone(_moveGripperYaw?.ReadValue<float>() ?? 0f);
+            float gripOpenCloseVal = _gripAxis?.ReadValue<float>() ?? 0f;
 
-            commandBuffer.SetHardwareContinuous(new Vector3(baseVal, shoulderVal, elbowVal), gripVal);
+            commandBuffer.SetHardwareContinuous(
+                new Vector3(baseVal, shoulderVal, elbowVal),
+                gripperYawVal,
+                gripOpenCloseVal
+            );
 
-            if (_grabToggle != null && _grabToggle.WasPressedThisFrame())
-                commandBuffer.QueueHardwareGrab();
+            if (_release != null && _release.WasPressedThisFrame())
+                commandBuffer.QueueHardwareRelease();
 
             if (_reset != null && _reset.WasPressedThisFrame())
                 commandBuffer.QueueHardwareReset();
