@@ -2,6 +2,8 @@
 
 Simulador de un brazo robótico en Unity que funciona tanto en **WebGL** (desde el navegador, con ratón, teclado o mando Xbox) como en **Android con Realidad Aumentada (AR Foundation / ARCore)**.
 
+**Demo en vivo (WebGL):** [https://modular-arm-webgl.fedegarbar.workers.dev](https://modular-arm-webgl.fedegarbar.workers.dev)
+
 Lo he creado como proyecto práctico de desarrollo XR para probar cómo se comporta una misma simulación en escritorio/navegador y en móvil AR, manteniendo la misma experiencia y controles.
 
 ## ¿Qué puedes hacer en la simulación?
