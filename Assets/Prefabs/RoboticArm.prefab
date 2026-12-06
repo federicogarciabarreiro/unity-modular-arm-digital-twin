@@ -100,7 +100,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6579246173529383966}
   m_Layer: 0
-  m_Name: Arm4Rigth
+  m_Name: RightFinger
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -132,7 +132,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2072352248700685236}
   m_Layer: 0
-  m_Name: Arm1
+  m_Name: ShoulderJoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -362,7 +362,7 @@ Transform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 4232769906314741640}
   m_Father: {fileID: 0}
@@ -559,7 +559,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1078744512708519178}
   m_Layer: 0
-  m_Name: Arm3
+  m_Name: HandJoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -578,11 +578,43 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 104174257344849899}
   - {fileID: 8801143329907623809}
   - {fileID: 6579246173529383966}
   - {fileID: 1661049031033304924}
   m_Father: {fileID: 3992657093848411595}
   m_LocalEulerAnglesHint: {x: 45, y: 0, z: 0}
+--- !u!1 &3910407007329774846
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 104174257344849899}
+  m_Layer: 0
+  m_Name: GripAttachPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 6519382022992737161, guid: 0000000000000000d000000000000000, type: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &104174257344849899
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3910407007329774846}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.2, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1078744512708519178}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4174713281723957104
 GameObject:
   m_ObjectHideFlags: 0
@@ -864,7 +896,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8801143329907623809}
   m_Layer: 0
-  m_Name: Arm4Left
+  m_Name: LeftFinger
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -896,7 +928,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4232769906314741640}
   m_Layer: 0
-  m_Name: Base
+  m_Name: BaseJoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -911,7 +943,7 @@ Transform:
   m_GameObject: {fileID: 6592860305083108744}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0.147, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -929,7 +961,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3992657093848411595}
   m_Layer: 0
-  m_Name: Arm2
+  m_Name: ElbowJoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
